@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣特權指數檢測</title>
+    <style>
+        :root { --primary-color: #1a73e8; --bg-color: #f0f2f5; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: var(--bg-color); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; max-width: 600px; width: 100%; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: var(--primary-color); }
+        .description { color: #5f6368; line-height: 1.6; margin-bottom: 20px; }
+        .item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: 0.2s; }
+        .item:hover { background-color: #f8f9fa; }
+        input[type="checkbox"] { width: 20px; height: 20px; margin-right: 15px; cursor: pointer; flex-shrink: 0; }
+        .btn-submit { display: block; width: 100%; padding: 15px; background: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px; }
+        .btn-submit:hover { background: #1557b0; }
+        
+        /* 結果頁面樣式 */
+        #result-page { display: none; text-align: center; animation: fadeIn 0.5s; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--primary-color); color: white; line-height: 120px; font-size: 40px; font-weight: bold; margin: 20px auto; }
+        .rank-title { font-size: 24px; font-weight: bold; color: #d93025; margin: 15px 0; }
+        .rank-desc { color: #3c4043; line-height: 1.8; text-align: left; background: #f8f9fa; padding: 20px; border-radius: 8px; }
+        .btn-back { background: #5f6368; color: white; border: none; padding: 10px 20px; border-radius: 5px; margin-top: 20px; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="survey-page">
+        <h1>🇹🇼 台灣特權指數</h1>
+        <p class="description">請勾選符合您成長背景或現況的項目（共 20 項）。這份調查旨在覺察隱形優勢，幫助我們理解社會起點的差異。</p>
+        
+        <div id="checklist">
+            </div>
+
+        <button class="btn-submit" onclick="showResult()">送出看結果</button>
+    </div>
+
+    <div id="result-page">
+        <h1>檢測結果</h1>
+        <div class="score-circle" id="final-score">0</div>
+        <div class="rank-title" id="rank-name">計算中...</div>
+        <div class="rank-desc" id="rank-detail"></div>
+        <button class="btn-back" onclick="location.reload()">重新檢測</button>
+    </div>
+</div>
+
+<script>
+    const indicators = [
+        "有自己的房間", "有自己的電腦", "接受過一對一家教", 
+        "參加過付費資優/競賽/外語檢定培訓班", "付費學過樂器/舞蹈/美術任一項一年以上",
+        "付費學過網球/高爾夫/滑雪/潛水任一", "接受過牙齒矯正/心理諮商任一（或負擔得起）",
+        "家中有當時熱門的遊戲主機（如任天堂、PS、Xbox）", "家中長期雇用清潔人員/家務支援",
+        "家長都有大學畢業以上學歷", "家裡有兩輛車以上", "家裡在台北市有住宅",
+        "家長有為你配置信託/基金/股票/保單任一", "出國旅遊過", "去過美國/加拿大/歐洲任一",
+        "搭過商務艙以上艙等", "家裡有幫你規劃出國讀書", "參加過海外夏令營/冬令營",
+        "讀過國際學校或雙語私校", "擁有雙重國籍/他國永久居留/長期居留權"
+    ];
+
+    // 初始化列表
+    const listContainer = document.getElementById('checklist');
+    indicators.forEach((text, i) => {
+        const label = document.createElement('label');
+        label.className = 'item';
+        label.innerHTML = `<input type="checkbox" class="cb"> <span>${i+1}. ${text}</span>`;
+        listContainer.appendChild(label);
+    });
+
+    function showResult() {
+        const score = document.querySelectorAll('.cb:checked').length;
+        
+        // 切換頁面顯示
+        document.getElementById('survey-page').style.display = 'none';
+        document.getElementById('result-page').style.display = 'block';
+        
+        // 顯示分數
+        document.getElementById('final-score').innerText = score;
+
+        // 判斷等級
+        let name = "";
+        let detail = "";
+
+        if (score >= 16) {
+            name = "✨ 頂層特權層";
+            detail = "您擁有極其稀有的社會資本與全球化資源。在教育、資產、移動力上都有強大的後盾，這使您在人生決策上擁有極高的自由度與容錯率。";
+        } else if (score >= 11) {
+            name = "💎 高階精英層";
+            detail = "您的起步環境遠優於社會平均水準。家庭提供的教育投資與資產佈局，為您建立了厚實的競爭優勢與開闊的國際視野。";
+        } else if (score >= 6) {
+            name = "🏢 穩健中產層";
+            detail = "您生長在資源穩定的環境中，擁有基本的選擇權。雖然並非事事無虞，但家庭提供的支持足以讓您專注於自我的提升與發展。";
+        } else {
+            name = "🌱 自力更生層";
+            detail = "您的資源相對有限，人生的許多里程碑可能都需要靠自己加倍努力或爭取獎助學金來達成。這種背景也往往鍛鍊出強大的韌性。";
+        }
+
+        document.getElementById('rank-name').innerText = name;
+        document.getElementById('rank-detail').innerText = detail;
+        window.scrollTo(0, 0); // 回到頂部
+    }
+</script>
+
+</body>
+</html>
